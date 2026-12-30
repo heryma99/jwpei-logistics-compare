@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
-<script>window.__BUILD__="1797579495";</script>
+<script>window.__BUILD__="1798533586";</script>
 <script>
 // 自动版本检测：每次打开都会绕过缓存比对线上 version.json，发现新版就自动刷新一次，免去手动清缓存/无痕。
 (function(){
@@ -497,13 +497,17 @@ function loadFeishuDecl(cb){
   fetch("feishu_decl.json?_="+Date.now(),{cache:"no-store"})
     .then(r=> r.ok ? r.json() : null)
     .then(j=>{
-      if(j && j.m){
+      if(j && j.m && Object.keys(j.m).length>0){
         window.FEISHU_DECL = j.m;
         const n = applyFeishuDecl();
         FEISHU_STAT = '✓ 飞书申报库已加载（'+Object.keys(j.m).length+' SKU'+(j.v?'，版本 '+j.v:'')+'），本次补全 <b>'+n+'</b> 条缺失的申报值/HS';
         const st=document.getElementById("fsStat"); if(st) st.innerHTML='<span class="ok">'+FEISHU_STAT+'</span>';
         if(n>0 && typeof CUR!=="undefined" && CUR==="items" && typeof rItems==="function") rItems();
         if(cb) cb(n);
+      }else if(j && j.m){
+        /* 2026-12-30: 空声明占位({"m":{}}) → 不报错、不误报"已加载 0 SKU" */
+        FEISHU_STAT='';
+        if(cb) cb(0);
       }else{
         FEISHU_STAT='飞书申报库加载失败（feishu_decl.json 缺失）';
         const st=document.getElementById("fsStat"); if(st) st.innerHTML='<span class="err">'+FEISHU_STAT+'</span>';
